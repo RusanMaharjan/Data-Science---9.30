@@ -112,3 +112,124 @@ with overivew:
     )
     
     st.plotly_chart(fig, use_container_width=True)
+    
+with time:
+    left, right = st.columns(2)
+    
+    with left:
+        daily_trend = filter_data.groupby('Order_Day')['total_price'].sum().reset_index()
+        st.subheader('Sales by Day of Week')
+        fig = px.bar(
+            daily_trend,
+            x='Order_Day',
+            y='total_price',
+            labels={'Order_Day': 'Weekdays', 'total_price': 'Total Revenue'}
+        )
+        
+        st.plotly_chart(fig, width='content')
+    
+    with right:
+        hourly_trend = filter_data.groupby('Order_Hour')['total_price'].sum().reset_index()
+        st.subheader('Sales by Hour of Day')
+        fig = px.line(
+            hourly_trend,
+            x='Order_Hour',
+            y='total_price',
+            markers='o'
+        )
+        fig.update_xaxes(
+            dtick=1
+        )
+        
+        st.plotly_chart(fig, width='content')
+    
+    # Monthly Trend 
+    monthly_trend = filter_data.groupby('Order_Month').agg(
+        Total_Revenue = ('total_price', 'sum'),
+        Total_Orders = ('order_id', 'nunique')
+    ).reset_index()
+    
+    fig = px.line(
+        monthly_trend,
+        x='Order_Month',
+        y='Total_Revenue',
+        markers='o',
+    )
+    
+    fig.add_bar(
+        x=monthly_trend['Order_Month'],
+        y=monthly_trend['Total_Orders'],
+        name='Orders',
+        yaxis='y2',
+        opacity=0.60
+    )
+    
+    fig.update_layout(
+        yaxis=dict(title='Total Revenue'),
+        yaxis2=dict(title='Total Orders', overlaying='y', side='right'),
+        hovermode = 'x unified'
+    )
+    
+    st.plotly_chart(fig)
+    
+    with top_bottom:
+        first, second = st.columns(2)
+        with first:
+            number = st.slider('Select Number of Pizzas', 5, 10)
+        
+        with second:
+            data_dict = {'total_price': 'Total Revenue', 'total_orders': 'Total Orders'}
+            data = st.radio(
+                        'Select Data',
+                        options=data_dict.keys(),
+                        format_func = lambda x : data_dict.get(x)
+                    )
+            
+            
+        left, right = st.columns(2)
+        with left:
+            top_5 = filter_data.groupby('pizza_name').agg(
+                    total_price = ('total_price', 'sum'),
+                    total_orders = ('order_id', 'nunique')
+                ).reset_index(
+                ).sort_values(by=data, ascending=False).head(number)
+            
+            st.subheader('Top 5 Best Selling Pizza')
+            
+            fig = px.bar(
+                top_5,
+                x=data,
+                y='pizza_name'
+            )
+            
+            st.plotly_chart(fig)
+        
+        with right:
+            bottom_5 = filter_data.groupby('pizza_name').agg(
+                    total_price = ('total_price', 'sum'),
+                    total_orders = ('order_id', 'nunique')
+                ).reset_index(
+                ).sort_values(by=data, ascending=True).head(number)
+                
+            st.subheader('Bottom 5 Least Selling Pizza')
+                        
+            fig = px.bar(
+                bottom_5,
+                x=data,
+                y='pizza_name'
+            )
+            
+            st.plotly_chart(fig)
+        
+        tree = filter_data.groupby(['pizza_category', 'pizza_size', 'pizza_name'])['total_price'].sum().reset_index()
+        
+        fig = px.treemap(
+            tree,
+            path=['pizza_category', 'pizza_size', 'pizza_name'],
+            values='total_price'
+        )
+        
+        st.plotly_chart(fig)
+        
+    with raw_data:
+        st.dataframe(filter_data)
