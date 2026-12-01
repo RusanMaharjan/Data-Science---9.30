@@ -29,7 +29,3 @@ def clean_data(df:pd.DataFrame) -> pd.DataFrame:
     df["Order_Month"] = pd.Categorical(df["Order_Month"], categories=months, ordered=True)
 
     return df
-
-
-df_raw = read_data('pizza_sales.csv')
-df = clean_data(df_raw)
