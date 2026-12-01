@@ -231,5 +231,17 @@ with time:
         
         st.plotly_chart(fig)
         
+    # Search Data
     with raw_data:
-        st.dataframe(filter_data)
+        filter_data = filter_data.drop(columns=['Order_Day', 'Order_Month', 'month_num', 'Order_Hour'])
+        
+        with st.form('Filter Data'):
+            input_data = st.text_input('Search', placeholder='Eg:.The Greek Pizza')
+            submitted = st.form_submit_button('Search Pizza')
+            
+        if submitted:
+            filter_data[
+                filter_data['pizza_name'].str.contains(input_data, case=False, na=False)
+            ]
+        else:
+            st.dataframe(filter_data)
