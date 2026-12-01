@@ -1,13 +1,10 @@
 import streamlit as st
 import pandas as pd
-from read_clean import read_data, clean_data
+from read_clean import read_csv_data
 
 
 
-
-
-df_raw = read_data('pizza_sales.csv')
-df = clean_data(df_raw)
+df = read_csv_data()
 
 def sidebar():
     # Sidebar
